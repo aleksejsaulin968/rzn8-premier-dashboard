@@ -252,4 +252,95 @@
         <div class="lg:col-span-7 glass-card-subtle rounded-xl p-4 flex flex-col justify-between space-y-3 min-w-0">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Доля Кат. А внутри продаж каждого сотрудника (%)</span>
-            <span class="text-[11px] text-slate-400">Ориентир периода: <strong id="priority-store-ref" class="text-rose-300">72,25%
+            <span class="text-[11px] text-slate-400">Ориентир периода: <strong id="priority-store-ref" class="text-rose-300">72,25%</strong></span>
+          </div>
+          <div class="relative h-72 sm:h-80 min-h-[288px] w-full">
+            <canvas id="staffCatAChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ОПЛАТЫ И 5. НАПРАВЛЕНИЯ -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <div class="xl:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 min-w-0">
+        <div class="border-b border-slate-800/90 pb-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-white">Оплаты по магазину</h2>
+            <span id="pay-total-badge" class="text-sm font-bold text-emerald-300 tabular-nums">2 254 749,55 ₽</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Эквайринг, Наличные, Эквайринг СБП и сводка безнала</p>
+        </div>
+
+        <div class="space-y-2.5 text-sm tabular-nums">
+          <div class="glass-card-subtle rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="h-3 w-3 rounded-full bg-sky-400 shrink-0"></span>
+              <span class="font-medium text-slate-200 truncate">Эквайринг</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="pay-acq-val" class="font-bold text-white">1 197 500,00 ₽</span>
+              <span id="pay-acq-pct" class="ml-2 text-xs text-sky-400 font-semibold">(53,11%)</span>
+            </div>
+          </div>
+
+          <div class="glass-card-subtle rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="h-3 w-3 rounded-full bg-amber-400 shrink-0"></span>
+              <span class="font-medium text-slate-200 truncate">Наличные</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="pay-cash-val" class="font-bold text-white">543 545,90 ₽</span>
+              <span id="pay-cash-pct" class="ml-2 text-xs text-amber-400 font-semibold">(24,11%)</span>
+            </div>
+          </div>
+
+          <div class="glass-card-subtle rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="h-3 w-3 rounded-full bg-emerald-400 shrink-0"></span>
+              <span class="font-medium text-slate-200 truncate">Эквайринг СБП</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="pay-sbp-val" class="font-bold text-white">513 703,65 ₽</span>
+              <span id="pay-sbp-pct" class="ml-2 text-xs text-emerald-400 font-semibold">(22,78%)</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl p-3 bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm font-semibold text-indigo-200">Безнал суммарно (Эквайринг + СБП)</span>
+            <div class="text-right shrink-0">
+              <span id="pay-noncash-val" class="font-bold text-white">1 711 203,65 ₽</span>
+              <span id="pay-noncash-pct" class="ml-2 text-xs text-indigo-300 font-semibold">(75,89%)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card-subtle rounded-xl p-3.5 h-48 min-h-[192px] relative">
+          <canvas id="paymentsChart"></canvas>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5 text-xs space-y-1 tabular-nums">
+          <div class="flex items-center justify-between font-semibold text-amber-200">
+            <span>Сверка оплат с Общим ТО:</span>
+            <span id="pay-to-diff">-2 515 257,25 ₽</span>
+          </div>
+          <p id="pay-to-note" class="text-slate-300/90 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="xl:col-span-7 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800/90 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">План по товарным направлениям (доли и суммы)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Распределение плана по направлениям, факт из отчётов 1С и остаток до плана</p>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-indigo-300 tabular-nums shrink-0">
+            Итого план: <span id="dir-total-plan">12 500 222 ₽</span>
+          </span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800/90">
+          <table class="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-graphite-900/95 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th 
