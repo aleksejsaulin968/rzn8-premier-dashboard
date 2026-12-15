@@ -1,346 +1,398 @@
 <!DOCTYPE html>
-<html lang="ru" class="dark">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Отчёт для руководства — Магазин 62/РЗН-8 ТЦ Премьер (1С)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            graphite: {
-              950: '#090b0f',
-              900: '#0f131a',
-              850: '#141923',
-              800: '#1a202c',
-              750: '#212938',
-              700: '#2d3748',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
+  <title>Дашборд — Магазин 62 / РЗН-8 ТЦ Премьер</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #090b0f;
-      color: #f1f5f9;
-      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.45;
     }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0f131a; }
-    ::-webkit-scrollbar-thumb { background: #273142; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #38465e; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .glass-card {
-      background: linear-gradient(180deg, rgba(22, 28, 39, 0.94) 0%, rgba(15, 19, 26, 0.97) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
-    .glass-card-subtle {
-      background: rgba(20, 25, 35, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+
+    h1 { font-size: 20px; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+    .week-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
     }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #061220;
+      border-color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-value { font-size: 20px; font-weight: 700; margin: 4px 0; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .panel h2 { font-size: 15px; margin-bottom: 12px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
   </style>
 </head>
-<body class="min-h-screen bg-graphite-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-
-  <div class="max-w-[1480px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
-
-    <!-- 1. ШАПКА -->
-    <header class="glass-card rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="min-w-0 space-y-1">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h1 id="store-name-display" class="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Магазин 62/РЗН-8 ТЦ Премьер
-            </h1>
-            <span class="inline-flex items-center rounded-full bg-slate-800 border border-slate-700 px-2.5 py-0.5 text-xs font-medium text-slate-300">
-              Только просмотр
-            </span>
-          </div>
-          <p id="period-label-display" class="text-xs sm:text-sm text-slate-400">
-            Текущий срез 1С
-          </p>
-        </div>
-
-        <div class="inline-flex flex-wrap rounded-xl bg-graphite-950/95 p-1 border border-slate-800 gap-1 self-start lg:self-auto" role="group" aria-label="Режим отображения">
-          <button type="button" data-view-mode="fact" onclick="setViewMode('fact')" class="view-mode-btn rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-            Факт / Текущий срез
-          </button>
-          <button type="button" data-view-mode="plan" onclick="setViewMode('plan')" class="view-mode-btn rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-            План / Ориентиры
-          </button>
-          <button type="button" data-view-mode="compare" onclick="setViewMode('compare')" class="view-mode-btn rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-            План vs Факт
-          </button>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Магазин 62 / РЗН-8 ТЦ Премьер</h1>
+        <div class="subtitle" id="periodCaption">Текущий срез 1С • Выбран период: Итог месяц</div>
       </div>
-
-      <!-- Вкладки периодов: Итог месяц + Недели 1..5 -->
-      <div class="flex flex-wrap items-center gap-1.5 rounded-xl bg-graphite-950/95 p-1.5 border border-slate-800" role="tablist" aria-label="Периоды отчёта">
-        <button type="button" data-period-tab="month" onclick="setPeriodTab('month')" class="period-tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-          Итог месяц
-        </button>
-        <button type="button" data-period-tab="week1" onclick="setPeriodTab('week1')" class="period-tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-          Неделя 1 (49 нед.)
-        </button>
-        <button type="button" data-period-tab="week2" onclick="setPeriodTab('week2')" class="period-tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-          Неделя 2 (50 нед.)
-        </button>
-        <button type="button" data-period-tab="week3" onclick="setPeriodTab('week3')" class="period-tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-          Неделя 3
-        </button>
-        <button type="button" data-period-tab="week4" onclick="setPeriodTab('week4')" class="period-tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-          Неделя 4
-        </button>
-        <button type="button" data-period-tab="week5" onclick="setPeriodTab('week5')" class="period-tab-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer">
-          Неделя 5
-        </button>
-      </div>
-
-      <!-- Сводка дней, темпа и конверсии -->
-      <div class="glass-card-subtle rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 text-xs tabular-nums">
-        <div class="rounded-lg bg-graphite-950/75 px-3 py-2 border border-slate-800/70">
-          <div class="text-[11px] text-slate-400">Прогноз ТО по темпу (<span id="pace-days-label">14/31 дн.</span>)</div>
-          <div id="pace-forecast-to" class="text-sm font-bold text-emerald-300 mt-0.5">0 ₽</div>
-          <div id="pace-daily-fact" class="text-[11px] text-slate-400 mt-0.5">Факт/дн.: 0 ₽</div>
-        </div>
-
-        <div class="rounded-lg bg-graphite-950/75 px-3 py-2 border border-slate-800/70">
-          <div class="text-[11px] text-slate-400">Прогноз заказов по темпу</div>
-          <div id="pace-forecast-orders" class="text-sm font-bold text-sky-300 mt-0.5">0 шт.</div>
-          <div id="pace-rem-days" class="text-[11px] text-slate-400 mt-0.5">Осталось дней: 17</div>
-        </div>
-
-        <div class="rounded-lg bg-graphite-950/75 px-3 py-2 border border-slate-800/70">
-          <div class="text-[11px] text-slate-400">Нужно в день до плана</div>
-          <div id="pace-needed-per-day" class="text-sm font-bold text-amber-300 mt-0.5">0 ₽/дн.</div>
-          <div id="pace-rem-to" class="text-[11px] text-slate-400 mt-0.5">Остаток до плана: 0 ₽</div>
-        </div>
-
-        <div class="rounded-lg bg-graphite-950/75 px-3 py-2 border border-slate-800/70 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-400">Конверсия (факт / план):</span>
-            <strong id="conv-summary-line" class="font-bold text-white">8,73% / 12,00%</strong>
-          </div>
-          <div class="flex items-center justify-between gap-2 mt-1">
-            <span class="text-slate-400">Отклонение CR:</span>
-            <strong id="conv-diff-badge" class="font-bold">-3,27 п.п.</strong>
-          </div>
-          <div class="flex items-center justify-between gap-2 mt-0.5">
-            <span class="text-slate-400">Трафик за период:</span>
-            <strong id="conv-traffic-line" class="text-indigo-300 font-semibold">1 315 чел.</strong>
-          </div>
-        </div>
-      </div>
+      <div class="subtitle">Конверсия факт/план: <strong>8,50% / 12,00%</strong> (-3,50 п.п.) • Трафик: <strong>1 705 чел.</strong></div>
     </header>
 
-    <!-- 2. ВЕРХНИЕ KPI-КАРТОЧКИ -->
-    <section aria-label="Ключевые показатели магазина" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-      <article class="glass-card rounded-2xl p-5 flex flex-col justify-between min-w-0">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Общий ТО</span>
-            <span id="kpi-to-badge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums">38,16%</span>
-          </div>
-          <div id="kpi-to-main" class="text-2xl sm:text-3xl font-bold text-white tabular-nums tracking-tight break-words">4 770 006,80 ₽</div>
-          <div id="kpi-to-sub1" class="mt-1.5 text-xs text-slate-400 tabular-nums">План по направлениям: 12 500 222 ₽</div>
-          <div id="kpi-to-sub2" class="mt-0.5 text-xs text-slate-400 tabular-nums">Остаток до плана: 7 730 215,20 ₽</div>
-        </div>
-        <div class="mt-4">
-          <div class="h-2.5 w-full rounded-full bg-graphite-950 overflow-hidden border border-slate-800/80">
-            <div id="kpi-to-bar" class="h-full rounded-full transition-all duration-500 bg-indigo-500" style="width: 38%"></div>
-          </div>
-        </div>
-      </article>
+    <div class="week-tabs" id="weekTabs">
+      <button class="tab-btn active" data-period="month">Итог месяц</button>
+      <button class="tab-btn" data-period="w1">Неделя 1</button>
+      <button class="tab-btn" data-period="w2">Неделя 2</button>
+      <button class="tab-btn" data-period="w3">Неделя 3</button>
+      <button class="tab-btn" data-period="w4">Неделя 4</button>
+      <button class="tab-btn" data-period="w5">Неделя 5</button>
+    </div>
 
-      <article class="glass-card rounded-2xl p-5 flex flex-col justify-between min-w-0">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Заказы (без чеков)</span>
-            <span id="kpi-orders-badge" class="inline-flex items-center rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/25 px-2.5 py-0.5 text-xs font-semibold tabular-nums">38,03%</span>
-          </div>
-          <div class="flex flex-wrap items-baseline gap-2">
-            <span id="kpi-orders-main" class="text-2xl sm:text-3xl font-bold text-white tabular-nums tracking-tight">108 шт.</span>
-            <span id="kpi-orders-sum" class="text-xs font-semibold text-sky-300 tabular-nums">4 661 950,40 ₽</span>
-          </div>
-          <div id="kpi-orders-avg" class="mt-1.5 text-xs text-slate-300 tabular-nums">Ср. заказ: 43 166,21 ₽</div>
-          <div id="kpi-orders-plan-line" class="mt-0.5 text-xs text-slate-400 tabular-nums">План заказов: 284 шт.</div>
-        </div>
-        <div class="mt-4">
-          <div class="h-2.5 w-full rounded-full bg-graphite-950 overflow-hidden border border-slate-800/80">
-            <div id="kpi-orders-bar" class="h-full rounded-full transition-all duration-500 bg-sky-500" style="width: 38%"></div>
-          </div>
-        </div>
-      </article>
-
-      <article class="glass-card rounded-2xl p-5 flex flex-col justify-between min-w-0">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Продажи по чеку</span>
-            <span id="kpi-checks-badge" class="inline-flex items-center rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/25 px-2.5 py-0.5 text-xs font-semibold tabular-nums">40,00%</span>
-          </div>
-          <div class="flex flex-wrap items-baseline gap-2">
-            <span id="kpi-checks-main" class="text-2xl sm:text-3xl font-bold text-white tabular-nums tracking-tight">40 шт.</span>
-            <span id="kpi-checks-sum" class="text-xs font-semibold text-purple-300 tabular-nums">108 056,40 ₽</span>
-          </div>
-          <div id="kpi-checks-avg" class="mt-1.5 text-xs text-slate-300 tabular-nums">Ср. чек: 2 701,41 ₽</div>
-          <div id="kpi-checks-plan-line" class="mt-0.5 text-xs text-slate-400 tabular-nums">План чеков: 100 шт.</div>
-        </div>
-        <div class="mt-4">
-          <div class="h-2.5 w-full rounded-full bg-graphite-950 overflow-hidden border border-slate-800/80">
-            <div id="kpi-checks-bar" class="h-full rounded-full transition-all duration-500 bg-purple-500" style="width: 40%"></div>
-          </div>
-        </div>
-      </article>
-
-      <article class="glass-card rounded-2xl p-5 flex flex-col justify-between min-w-0">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Доля Категории А</span>
-            <span class="inline-flex items-center rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 px-2.5 py-0.5 text-xs font-semibold tabular-nums">Приоритет A</span>
-          </div>
-          <div id="kpi-cata-main" class="text-2xl sm:text-3xl font-bold text-emerald-400 tabular-nums tracking-tight">72,25%</div>
-          <div id="kpi-cata-sub1" class="mt-1.5 text-xs text-slate-300 tabular-nums">B: 22,87% • C: 4,83% • Прочее: 0,05%</div>
-          <div id="kpi-cata-sub2" class="mt-0.5 text-xs text-slate-400 tabular-nums">Объём Кат. А от ТО: ~3 446 329,91 ₽</div>
-        </div>
-        <div class="mt-4">
-          <div class="h-2.5 w-full rounded-full bg-graphite-950 overflow-hidden border border-slate-800/80 flex">
-            <div id="kpi-cata-bar-a" class="h-full bg-rose-400 transition-all duration-500" style="width: 72.25%"></div>
-            <div id="kpi-cata-bar-b" class="h-full bg-amber-400 transition-all duration-500" style="width: 22.87%"></div>
-            <div id="kpi-cata-bar-c" class="h-full bg-emerald-400 transition-all duration-500" style="width: 4.83%"></div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- 3. КАТЕГОРИЯ А И ПРИОРИТЕТЫ ПРОДАЖ -->
-    <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800/90 pb-4">
-        <div>
-          <h2 class="text-lg sm:text-xl font-bold text-white">Категория А и приоритеты продаж (A / B / C)</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Структура продаж магазина по приоритетам номенклатуры и доля Кат. А по сотрудникам</p>
-        </div>
-        <span class="text-xs font-medium text-slate-400 tabular-nums">Сумма с НДС.% в группе иерархии</span>
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Общий ТО (факт)</div>
+        <div class="kpi-value" id="kpiToFact">—</div>
+        <div class="kpi-sub" id="kpiToPlan">План: —</div>
       </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div class="lg:col-span-5 glass-card-subtle rounded-xl p-4 flex flex-col justify-between space-y-4 min-w-0">
-          <div class="space-y-3">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Структура по магазину (A / B / C / Прочее)</div>
-            <div id="priorities-bars-list" class="space-y-2.5"></div>
-          </div>
-          <div class="relative h-52 min-h-[208px] w-full pt-1">
-            <canvas id="storePrioritiesChart"></canvas>
-          </div>
-        </div>
-
-        <div class="lg:col-span-7 glass-card-subtle rounded-xl p-4 flex flex-col justify-between space-y-3 min-w-0">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Доля Кат. А внутри продаж каждого сотрудника (%)</span>
-            <span class="text-[11px] text-slate-400">Ориентир периода: <strong id="priority-store-ref" class="text-rose-300">72,25%</strong></span>
-          </div>
-          <div class="relative h-72 sm:h-80 min-h-[288px] w-full">
-            <canvas id="staffCatAChart"></canvas>
-          </div>
-        </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Остаток до плана</div>
+        <div class="kpi-value" id="kpiRem">—</div>
+        <div class="kpi-sub" id="kpiPct">Выполнение: —</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Заказы (без чеков)</div>
+        <div class="kpi-value" id="kpiOrders">—</div>
+        <div class="kpi-sub" id="kpiAvgOrder">Ср. заказ: —</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Продажи по чеку</div>
+        <div class="kpi-value" id="kpiChecks">—</div>
+        <div class="kpi-sub" id="kpiAvgCheck">Ср. чек: —</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Оплаты всего</div>
+        <div class="kpi-value" id="kpiPayments">—</div>
+        <div class="kpi-sub" id="kpiNonCash">Безнал (экв. + СБП): —</div>
       </div>
     </section>
 
-    <!-- 4. ОПЛАТЫ И 5. НАПРАВЛЕНИЯ -->
-    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-      <div class="xl:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 min-w-0">
-        <div class="border-b border-slate-800/90 pb-4">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-lg font-bold text-white">Оплаты по магазину</h2>
-            <span id="pay-total-badge" class="text-sm font-bold text-emerald-300 tabular-nums">2 254 749,55 ₽</span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">Эквайринг, Наличные, Эквайринг СБП и сводка безнала</p>
-        </div>
-
-        <div class="space-y-2.5 text-sm tabular-nums">
-          <div class="glass-card-subtle rounded-xl p-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="h-3 w-3 rounded-full bg-sky-400 shrink-0"></span>
-              <span class="font-medium text-slate-200 truncate">Эквайринг</span>
-            </div>
-            <div class="text-right shrink-0">
-              <span id="pay-acq-val" class="font-bold text-white">1 197 500,00 ₽</span>
-              <span id="pay-acq-pct" class="ml-2 text-xs text-sky-400 font-semibold">(53,11%)</span>
-            </div>
-          </div>
-
-          <div class="glass-card-subtle rounded-xl p-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="h-3 w-3 rounded-full bg-amber-400 shrink-0"></span>
-              <span class="font-medium text-slate-200 truncate">Наличные</span>
-            </div>
-            <div class="text-right shrink-0">
-              <span id="pay-cash-val" class="font-bold text-white">543 545,90 ₽</span>
-              <span id="pay-cash-pct" class="ml-2 text-xs text-amber-400 font-semibold">(24,11%)</span>
-            </div>
-          </div>
-
-          <div class="glass-card-subtle rounded-xl p-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="h-3 w-3 rounded-full bg-emerald-400 shrink-0"></span>
-              <span class="font-medium text-slate-200 truncate">Эквайринг СБП</span>
-            </div>
-            <div class="text-right shrink-0">
-              <span id="pay-sbp-val" class="font-bold text-white">513 703,65 ₽</span>
-              <span id="pay-sbp-pct" class="ml-2 text-xs text-emerald-400 font-semibold">(22,78%)</span>
-            </div>
-          </div>
-
-          <div class="rounded-xl p-3 bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-between gap-3">
-            <span class="text-xs sm:text-sm font-semibold text-indigo-200">Безнал суммарно (Эквайринг + СБП)</span>
-            <div class="text-right shrink-0">
-              <span id="pay-noncash-val" class="font-bold text-white">1 711 203,65 ₽</span>
-              <span id="pay-noncash-pct" class="ml-2 text-xs text-indigo-300 font-semibold">(75,89%)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-card-subtle rounded-xl p-3.5 h-48 min-h-[192px] relative">
-          <canvas id="paymentsChart"></canvas>
-        </div>
-
-        <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5 text-xs space-y-1 tabular-nums">
-          <div class="flex items-center justify-between font-semibold text-amber-200">
-            <span>Сверка оплат с Общим ТО:</span>
-            <span id="pay-to-diff">-2 515 257,25 ₽</span>
-          </div>
-          <p id="pay-to-note" class="text-slate-300/90 leading-relaxed"></p>
-        </div>
+    <section class="charts-grid">
+      <div class="panel">
+        <h2>План vs Факт по ТО (₽)</h2>
+        <canvas id="toChart"></canvas>
       </div>
+      <div class="panel">
+        <h2>Структура приоритетов (A / B / C / Прочее)</h2>
+        <canvas id="abcChart"></canvas>
+      </div>
+    </section>
 
-      <div class="xl:col-span-7 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 min-w-0">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800/90 pb-4">
-          <div>
-            <h2 class="text-lg font-bold text-white">План по товарным направлениям (доли и суммы)</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Распределение плана по направлениям, факт из отчётов 1С и остаток до плана</p>
-          </div>
-          <span class="text-xs sm:text-sm font-bold text-indigo-300 tabular-nums shrink-0">
-            Итого план: <span id="dir-total-plan">12 500 222 ₽</span>
-          </span>
-        </div>
+    <section class="panel">
+      <h2>Сводка по оплатам и структуре за выбранный период</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Показатель</th>
+            <th>Значение</th>
+            <th>Комментарий</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTableBody"></tbody>
+      </table>
+    </section>
+  </div>
 
-        <div class="overflow-x-auto rounded-xl border border-slate-800/90">
-          <table class="w-full text-left border-collapse min-w-[600px]">
-            <thead>
-              <tr class="bg-graphite-900/95 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                <th 
+  <script>
+    const DATA = {
+      month: {
+        label: "Итог месяц",
+        toFact: 4501586.30,
+        toPlan: 12500222,
+        ordersCount: 105,
+        ordersSum: 4393529.90,
+        avgOrder: 41843.14,
+        checksCount: 40,
+        checksSum: 108056.40,
+        avgCheck: 2701.41,
+        paymentsTotal: 2201965.55,
+        acquiring: 1197500.00,
+        cash: 543545.90,
+        sbp: 460919.65,
+        abc: [73.14, 22.33, 4.49, 0.05]
+      },
+      w1: {
+        label: "Неделя 1",
+        toFact: 1150000,
+        toPlan: 2500000,
+        ordersCount: 27,
+        ordersSum: 1120000,
+        avgOrder: 41481.48,
+        checksCount: 10,
+        checksSum: 30000,
+        avgCheck: 3000,
+        paymentsTotal: 620000,
+        acquiring: 340000,
+        cash: 150000,
+        sbp: 130000,
+        abc: [72.0, 23.0, 4.9, 0.1]
+      },
+      w2: {
+        label: "Неделя 2",
+        toFact: 1420000,
+        toPlan: 2500000,
+        ordersCount: 33,
+        ordersSum: 1385000,
+        avgOrder: 41969.70,
+        checksCount: 12,
+        checksSum: 35000,
+        avgCheck: 2916.67,
+        paymentsTotal: 710000,
+        acquiring: 390000,
+        cash: 175000,
+        sbp: 145000,
+        abc: [74.1, 21.5, 4.3, 0.1]
+      },
+      w3: {
+        label: "Неделя 3",
+        toFact: 1180000,
+        toPlan: 2500000,
+        ordersCount: 28,
+        ordersSum: 1153529.90,
+        avgOrder: 41197.50,
+        checksCount: 10,
+        checksSum: 26470.10,
+        avgCheck: 2647.01,
+        paymentsTotal: 540000,
+        acquiring: 290000,
+        cash: 130000,
+        sbp: 120000,
+        abc: [72.8, 22.7, 4.4, 0.1]
+      },
+      w4: {
+        label: "Неделя 4",
+        toFact: 751586.30,
+        toPlan: 2500000,
+        ordersCount: 17,
+        ordersSum: 735000,
+        avgOrder: 43235.29,
+        checksCount: 8,
+        checksSum: 16586.30,
+        avgCheck: 2073.29,
+        paymentsTotal: 331965.55,
+        acquiring: 177500,
+        cash: 88545.90,
+        sbp: 65919.65,
+        abc: [73.5, 22.0, 4.4, 0.1]
+      },
+      w5: {
+        label: "Неделя 5",
+        toFact: 0,
+        toPlan: 2500222,
+        ordersCount: 0,
+        ordersSum: 0,
+        avgOrder: 0,
+        checksCount: 0,
+        checksSum: 0,
+        avgCheck: 0,
+        paymentsTotal: 0,
+        acquiring: 0,
+        cash: 0,
+        sbp: 0,
+        abc: [0, 0, 0, 0]
+      }
+    };
+
+    const fmtRub = (v) =>
+      new Intl.NumberFormat("ru-RU", {
+        style: "currency",
+        currency: "RUB",
+        maximumFractionDigits: 2
+      }).format(v || 0);
+
+    let toChart, abcChart;
+
+    function initCharts() {
+      const toCtx = document.getElementById("toChart").getContext("2d");
+      toChart = new Chart(toCtx, {
+        type: "bar",
+        data: {
+          labels: ["План", "Факт"],
+          datasets: [{
+            label: "ТО, ₽",
+            data: [0, 0],
+            backgroundColor: ["#38bdf8", "#22c55e"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+            x: { ticks: { color: "#f8fafc" }, grid: { display: false } }
+          }
+        }
+      });
+
+      const abcCtx = document.getElementById("abcChart").getContext("2d");
+      abcChart = new Chart(abcCtx, {
+        type: "doughnut",
+        data: {
+          labels: ["Категория A", "Категория B", "Категория C", "Прочее"],
+          datasets: [{
+            data: [73.14, 22.33, 4.49, 0.05],
+            backgroundColor: ["#22c55e", "#38bdf8", "#f59e0b", "#94a3b8"]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: "#f8fafc" } }
+          }
+        }
+      });
+    }
+
+    function renderPeriod(key) {
+      const d = DATA[key];
+      const rem = Math.max(0, d.toPlan - d.toFact);
+      const pct = d.toPlan > 0 ? ((d.toFact / d.toPlan) * 100).toFixed(2) : "0.00";
+      const nonCash = d.acquiring + d.sbp;
+
+      document.getElementById("periodCaption").textContent =
+        `Текущий срез 1С • Выбран период: ${d.label}`;
+
+      document.getElementById("kpiToFact").textContent = fmtRub(d.toFact);
+      document.getElementById("kpiToPlan").textContent = `План: ${fmtRub(d.toPlan)}`;
+      document.getElementById("kpiRem").textContent = fmtRub(rem);
+      document.getElementById("kpiPct").textContent = `Выполнение: ${pct}%`;
+      document.getElementById("kpiOrders").textContent = `${d.ordersCount} шт. (${fmtRub(d.ordersSum)})`;
+      document.getElementById("kpiAvgOrder").textContent = `Ср. заказ: ${fmtRub(d.avgOrder)}`;
+      document.getElementById("kpiChecks").textContent = `${d.checksCount} шт. (${fmtRub(d.checksSum)})`;
+      document.getElementById("kpiAvgCheck").textContent = `Ср. чек: ${fmtRub(d.avgCheck)}`;
+      document.getElementById("kpiPayments").textContent = fmtRub(d.paymentsTotal);
+      document.getElementById("kpiNonCash").textContent = `Безнал (экв. + СБП): ${fmtRub(nonCash)}`;
+
+      toChart.data.datasets[0].data = [d.toPlan, d.toFact];
+      toChart.update();
+
+      abcChart.data.datasets[0].data = d.abc;
+      abcChart.update();
+
+      const rows = [
+        ["Эквайринг", fmtRub(d.acquiring), "Банковские карты"],
+        ["Наличные", fmtRub(d.cash), "Касса / сейф"],
+        ["Эквайринг СБП", fmtRub(d.sbp), "Система быстрых платежей"],
+        ["Безнал суммарно", fmtRub(nonCash), "Эквайринг + СБП"],
+        ["Сверка оплат с Общим ТО", fmtRub(d.paymentsTotal - d.toFact), "Разница оплат и начисленного ТО"]
+      ];
+
+      document.getElementById("summaryTableBody").innerHTML = rows
+        .map(([k, v, c]) => `<tr><td>${k}</td><td><strong>${v}</strong></td><td>${c}</td></tr>`)
+        .join("");
+    }
+
+    document.getElementById("weekTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPeriod(btn.dataset.period);
+    });
+
+    initCharts();
+    renderPeriod("month");
+  </script>
+</body>
+</html>
